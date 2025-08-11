@@ -12,7 +12,7 @@ Real‑time facial emotion recognition using a CNN trained on FER2013 and OpenCV
 Emotion-detection/
   emotions.py                   # main script (train/display)
   dataset_prepare.py            # converts fer2013.csv into image folders
-  fer2013.csv                   # dataset CSV (≈287MB)
+  fer2013.csv                   # dataset CSV (≈287MB) (Please procure a copy of your own)
   haarcascade_frontalface_default.xml
   model.h5                      # trained weights (provided/created after train)
   data/
