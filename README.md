@@ -51,25 +51,14 @@ You have two options:
 - **Option A: Use prepared folders** if `data/train` and `data/test` already contain 7 class subfolders (`angry, disgusted, fearful, happy, neutral, sad, surprised`).
 
 - **Option B: Generate images from `fer2013.csv`**
+  **Known issue on a fresh checkout:** the script creates class directories under `data/train` and `data/test`, but its `img.save(...)` calls use root-level `train/` and `test/` paths. Before running it, correct those save paths in your local copy to `data/train/...` and `data/test/...` respectively. Otherwise the first save may fail. If you already generated root-level images, copy the class contents into the matching `data/` folders instead of nesting another `train` or `test` directory.
+
+  After correcting the paths, run:
   ```bash
-  # Run once to write images from CSV
   python dataset_prepare.py
   ```
-  Note: `dataset_prepare.py` creates `data/` subfolders but currently saves images into `train/` and `test/` at the project root. If needed, move them under `data/` so the training script can find them:
-  
-  - Windows (PowerShell)
-    ```powershell
-    # If images were written to train/ and test/ at the root
-    New-Item -ItemType Directory -Force -Path data | Out-Null
-    Move-Item -Path train -Destination data\train
-    Move-Item -Path test  -Destination data\test
-    ```
-  - macOS/Linux
-    ```bash
-    mkdir -p data
-    mv train data/train
-    mv test  data/test
-    ```
+
+  The script also splits the CSV by row position (first 28,709 rows for training, remaining rows for validation), not by the `Usage` column. Do not shuffle the CSV before using this preparation script.
 
 Expected directory layout for training:
 ```
@@ -93,6 +82,7 @@ python emotions.py --mode train
 ```bash
 python emotions.py --mode display
 ```
+- The current script initializes both directory generators before checking `--mode`, so `display` still needs the `data/train` and `data/test` paths in addition to `model.h5` and the Haar cascade file.
 - Press `q` to quit
 - If the webcam window doesn’t appear on Windows, switch to the DirectShow backend in `emotions.py`:
   ```python
@@ -109,6 +99,11 @@ python emotions.py --mode display
 Example accuracy curve (your results may vary):
 
 ![Accuracy](accuracy.png)
+
+### Reproducibility and evaluation limitations
+- Training rescales pixel values by `1/255`, while webcam inference currently passes the cropped grayscale pixel values directly to the model. For a comparable inference pipeline, match that normalization and re-evaluate the predictions before reporting webcam performance.
+- The script treats all 7,178 rows after the training split as validation data; the plotted validation accuracy is not an independently held-out test result.
+- These are findings from reading the current scripts, not a new training or webcam evaluation.
 
 ## Troubleshooting
 - **GPU warnings on Windows (cudart64_110.dll, cublas64_11.dll, etc.)**
